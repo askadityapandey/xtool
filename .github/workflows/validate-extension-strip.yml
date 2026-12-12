@@ -1,0 +1,14 @@
+name: Validate extension strip
+on:
+  push:
+    branches: [codex/validate-extension-strip]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18
+      - name: Reproduce Mach-O symbol corruption
+        run: python3 validation/reproduce-strip.py
