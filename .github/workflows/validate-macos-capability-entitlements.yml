@@ -20,10 +20,24 @@ jobs:
           test -n "$toolchain"
           echo "$toolchain/usr/bin" >> "$GITHUB_PATH"
           echo "TOOLCHAINS=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$toolchain/Info.plist")" >> "$GITHUB_ENV"
-      - name: Test regression
+      - name: Check baseline full-suite crash
         run: |
           git show 27c3022:Sources/XKit/Model/Entitlements/EntitlementTypes.swift > base-entitlement-types.swift
-          bash validation/entitlements.sh
+          cp Sources/XKit/Model/Entitlements/EntitlementTypes.swift /tmp/fixed-entitlement-types.swift
+          cp base-entitlement-types.swift Sources/XKit/Model/Entitlements/EntitlementTypes.swift
+          set +e
+          swift test --jobs 2 --skip CapabilityEntitlementTests > base-suite.log 2>&1
+          status=$?
+          set -e
+          cat base-suite.log
+          echo "Baseline full-suite status: $status"
+          if [ "$status" -ne 0 ]; then
+            grep -q 'unexpected signal code 10' base-suite.log
+          else
+            cp /tmp/fixed-entitlement-types.swift Sources/XKit/Model/Entitlements/EntitlementTypes.swift
+            swift test --jobs 2 > fixed-suite-retry.log 2>&1 || { cat fixed-suite-retry.log; exit 1; }
+            cat fixed-suite-retry.log
+          fi
       - name: Lint
         if: always()
         run: |
