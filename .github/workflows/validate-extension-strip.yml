@@ -10,7 +10,7 @@ jobs:
     container: swift:6.4.2-jammy
     steps:
       - uses: actions/checkout@v6
-      - run: apt-get update && apt-get install -y clang-18 lld-18 llvm-18
+      - run: apt-get update && apt-get install -y clang lld llvm
       - name: Reproduce Mach-O symbol corruption
         run: |
           command -v llvm-objcopy
