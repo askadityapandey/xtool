@@ -1,0 +1,36 @@
+name: Validate macOS capability entitlements
+on:
+  push:
+    branches: [codex/validate-macos-capability-entitlements]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install Swift 6.4.2
+        run: |
+          curl -fL https://download.swift.org/swift-6.4.2-release/xcode/swift-6.4.2-RELEASE/swift-6.4.2-RELEASE-osx.pkg -o /tmp/swift.pkg
+          sudo installer -pkg /tmp/swift.pkg -target /
+          toolchain=$(find /Library/Developer/Toolchains -maxdepth 1 -name 'swift-6.4.2*' -type d | head -1)
+          test -n "$toolchain"
+          echo "$toolchain/usr/bin" >> "$GITHUB_PATH"
+          echo "TOOLCHAINS=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$toolchain/Info.plist")" >> "$GITHUB_ENV"
+      - name: Test regression
+        run: |
+          git show 27c3022:Sources/XKit/Model/Entitlements/EntitlementTypes.swift > base-entitlement-types.swift
+          bash validation/entitlements.sh
+      - name: Lint
+        if: always()
+        run: |
+          make lint > lint.log 2>&1
+          cat lint.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: macos-swift64-entitlement-logs
+          path: '*.log'
