@@ -7,10 +7,9 @@ permissions:
 jobs:
   reproduce:
     runs-on: ubuntu-24.04
-    container: swift:6.4.2-jammy
     steps:
       - uses: actions/checkout@v6
-      - run: apt-get update && apt-get install -y clang lld llvm
+      - run: sudo apt-get update && sudo apt-get install -y clang lld llvm curl
       - name: Reproduce Mach-O symbol corruption
         run: |
           mkdir -p /tmp/darwin-tools
