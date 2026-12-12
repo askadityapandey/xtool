@@ -13,7 +13,7 @@ base_status=$?
 set -e
 cat base-regression.log
 test "$base_status" -ne 0
-grep -q 'Test run with 9 tests failed' base-regression.log
+grep -q 'Test run with 3 tests in 1 suite failed.*9 issues' base-regression.log
 cp /tmp/xtool-fixed-entitlement-types.swift "$source_file"
 swift test --jobs 2 > suite.log 2>&1 || { cat suite.log; exit 1; }
 cat suite.log
