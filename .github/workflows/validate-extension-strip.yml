@@ -7,8 +7,11 @@ permissions:
 jobs:
   reproduce:
     runs-on: ubuntu-24.04
+    container: swift:6.4.2-jammy
     steps:
       - uses: actions/checkout@v6
-      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18
+      - run: apt-get update && apt-get install -y clang-18 lld-18 llvm-18
       - name: Reproduce Mach-O symbol corruption
-        run: python3 validation/reproduce-strip.py
+        run: |
+          command -v llvm-objcopy
+          LLVM_OBJCOPY=llvm-objcopy python3 validation/reproduce-strip.py
