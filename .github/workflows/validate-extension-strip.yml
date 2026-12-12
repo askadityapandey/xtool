@@ -13,5 +13,8 @@ jobs:
       - run: apt-get update && apt-get install -y clang lld llvm
       - name: Reproduce Mach-O symbol corruption
         run: |
-          command -v llvm-objcopy
-          LLVM_OBJCOPY=llvm-objcopy python3 validation/reproduce-strip.py
+          mkdir -p /tmp/darwin-tools
+          curl -fL https://github.com/xtool-org/darwin-tools-linux-llvm/releases/download/v1.3.0/toolset-x86_64.tar.gz | tar -xz -C /tmp/darwin-tools
+          find /tmp/darwin-tools -maxdepth 3 -name '*objcopy*'
+          export LLVM_OBJCOPY="$(find /tmp/darwin-tools -name llvm-objcopy | head -1)"
+          python3 validation/reproduce-strip.py
