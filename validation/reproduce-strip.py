@@ -29,7 +29,8 @@ with tempfile.TemporaryDirectory() as directory:
     source.write_text('extern void imported(void);\nstatic void local(void) { imported(); }\nvoid exported(void) { local(); }\nvoid swift_symbol(void) __asm__("_$sfixture");\nvoid swift_symbol(void) { local(); }\n__attribute__((used, section("__DATA,__objc_imageinfo"))) static unsigned int image_info[] = {0, 5 << 8};\n')
     subprocess.run(['clang', '-target', 'arm64-apple-ios17.0', '-c', '-O0', str(source), '-o', str(root / 'fixture.o')], check=True)
     original = root / 'original'
-    subprocess.run(['ld64.lld', '-arch', 'arm64', '-dylib', '-platform_version', 'ios', '17.0', '27.0', '-undefined', 'dynamic_lookup', str(root / 'fixture.o'), '-o', str(original)], check=True)
+    linker = shutil.which('ld64.lld') or shutil.which('ld64.lld-18')
+    subprocess.run([linker, '-arch', 'arm64', '-dylib', '-platform_version', 'ios', '17.0', '27.0', '-undefined', 'dynamic_lookup', str(root / 'fixture.o'), '-o', str(original)], check=True)
     assert inspect(original)
     strip = root / 'strip'
     tool = os.environ.get('LLVM_OBJCOPY', 'llvm-objcopy-18')
